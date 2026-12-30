@@ -41,6 +41,9 @@ import { Experience, ExperiencePayload } from "@/interfaces/Experience";
 import { formatApiError } from "@/utils/format-api-error";
 import ErrorAlert from "@/components/UI/ErrorAlert";
 import { uploadImageWithPreview } from "@/api/upload";
+import { ToolInput } from "@/components/UI/ToolInput";
+import { INPUT_LIMITS } from "@/utils/input-validation";
+import { galleryAlt, imageNameAlt } from "@/utils/content-images";
 import { countImagesInHtml } from "@/utils/html-content";
 import { filterAdminContent } from "@/utils/admin-content";
 import { CONTENT_KIND_LABELS, resolveContentKind } from "@/utils/content-kind";
@@ -102,6 +105,8 @@ export default function AdminPage() {
   const [uploadError, setUploadError] = useState("");
   // URL canónica (persistida) -> URL firmada para renderizar; el bucket es privado.
   const [imagePreviews, setImagePreviews] = useState<Record<string, string>>({});
+  // La clave estable mantiene el texto al reordenar o quitar URLs en el textarea.
+  const [altByUrl, setAltByUrl] = useState<Record<string, string>>({});
   const [form, setForm] = useState<ExperiencePayload>({
     title: "",
     summary: "",
@@ -164,6 +169,7 @@ export default function AdminPage() {
     });
     setTagsInput("");
     setImagePreviews({});
+    setAltByUrl({});
   };
 
   const cancelEditing = () => {
@@ -211,6 +217,7 @@ export default function AdminPage() {
       const parsedTags = parseTags(tagsInput);
       const payload: ExperiencePayload = {
         ...form,
+        imageAlts: form.imageUrls.map((url) => altByUrl[url]?.trim() || imageNameAlt(url)),
         tags: contextTag
           ? Array.from(new Set([...parsedTags, contextTag].map(normalizeTag)))
           : parsedTags,
@@ -248,6 +255,10 @@ export default function AdminPage() {
     setUploadingImages(true);
     try {
       const uploaded = await Promise.all(captured.map((file) => uploadImageWithPreview(file)));
+      setAltByUrl((previous) => ({
+        ...previous,
+        ...Object.fromEntries(uploaded.map(({ url }, index) => [url, imageNameAlt(captured[index].name)])),
+      }));
       setImagePreviews((previous) => ({
         ...previous,
         ...Object.fromEntries(uploaded.map(({ url, previewUrl }) => [url, previewUrl])),
@@ -328,7 +339,7 @@ export default function AdminPage() {
                     <span className="block truncate font-medium">{form.title || "Artículo sin título"}</span>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <button className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-500" type="submit">
+                    <button className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-500" type="submit" disabled={uploadingImages}>
                       Actualizar
                     </button>
                     <button
@@ -407,8 +418,9 @@ export default function AdminPage() {
                 }
               />
               <div className="flex flex-col gap-1">
-                <label className="text-xs text-text-muted">Subir imágenes desde archivo</label>
+                <label htmlFor="gallery-upload" className="text-xs text-text-muted">Subir imágenes desde archivo</label>
                 <input
+                  id="gallery-upload"
                   type="file"
                   accept="image/*"
                   multiple
@@ -429,12 +441,25 @@ export default function AdminPage() {
                     <div key={`${imageUrl}-${index}`} className="relative overflow-hidden rounded border border-slate-700/80 group">
                       <Image
                         src={imagePreviews[imageUrl] ?? imageUrl}
-                        alt={`Vista previa ${index + 1}`}
+                        alt={altByUrl[imageUrl] || imageNameAlt(imageUrl) || form.title}
                         className="h-24 w-full object-cover"
                         width={160}
                         height={96}
                         unoptimized
                       />
+                      <label className="block p-2 text-xs text-text-secondary">
+                        Texto alternativo {index + 1}
+                        <ToolInput
+                          className="mt-1 w-full text-sm"
+                          maxLength={INPUT_LIMITS.imageAlt}
+                          placeholder={form.title || "Describe la imagen"}
+                          value={altByUrl[imageUrl] ?? imageNameAlt(imageUrl)}
+                          onChange={(event) => {
+                            const text = event.target.value;
+                            setAltByUrl((previous) => ({ ...previous, [imageUrl]: text }));
+                          }}
+                        />
+                      </label>
                       <button
                         type="button"
                         aria-label="Eliminar imagen"
@@ -469,7 +494,7 @@ export default function AdminPage() {
               </select>
               {!isEditingBlogEntry && (
               <div className="flex gap-2">
-                <button className="px-4 py-2 rounded bg-indigo-600 text-white" type="submit">
+                <button className="px-4 py-2 rounded bg-indigo-600 text-white" type="submit" disabled={uploadingImages}>
                   {editingId ? "Actualizar" : "Crear"}
                 </button>
                 {editingId && (
@@ -517,7 +542,7 @@ export default function AdminPage() {
                     {isBlogItem && (
                       <div className="admin-blog-record-mark" aria-hidden="true">
                         {previewImage ? (
-                          <Image src={previewImage} alt="" width={128} height={96} unoptimized />
+                          <Image src={previewImage} alt={galleryAlt(item, item.imageUrls.indexOf(previewImage))} width={128} height={96} unoptimized />
                         ) : (
                           <span>ARTÍCULO</span>
                         )}
@@ -555,6 +580,9 @@ export default function AdminPage() {
                         onClick={() => {
                           const signedImageUrls = item.imageUrls ?? [];
                           setEditingId(item.id);
+                          setAltByUrl(Object.fromEntries(signedImageUrls.map((url, index) => [
+                            toCanonicalImageURL(url), item.imageAlts?.[index] || imageNameAlt(url),
+                          ])));
                           setImagePreviews(
                             Object.fromEntries(signedImageUrls.map((url) => [toCanonicalImageURL(url), url])),
                           );
