@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { listPublicExperiencesFresh } from "@/api/experiences";
 import LandingHeader from "@/components/layout/landing/LandingHeader";
@@ -15,7 +15,8 @@ import {
   blogArticleHref,
 } from "@/utils/blog-route";
 import { filterByKind } from "@/utils/content-kind";
-import { extractFirstImageFromHtml, removeFirstImageFromHtml, stripHtml } from "@/utils/html-content";
+import { contentCover } from "@/utils/content-images";
+import { stripHtml } from "@/utils/html-content";
 
 const normalizeText = (value: string) =>
   value
@@ -66,12 +67,6 @@ const formatDate = (value: string) => {
     year: "numeric",
   }).format(date);
 };
-
-/** Primera imagen disponible: imageUrls[] → imagen embebida en body HTML */
-const resolveHeroImage = (item: Experience): string =>
-  item.imageUrls.find((url) => typeof url === "string" && url.trim().length > 0) ??
-  extractFirstImageFromHtml(item.body ?? "") ??
-  "";
 
 /**
  * Detalle de un artículo del blog, construido con la respuesta del backend.
@@ -127,14 +122,8 @@ export default function BlogArticleView() {
     if (!loading) document.getElementById(BLOG_STATIC_ELEMENT_ID)?.remove();
   }, [loading, article]);
 
-  const heroImage = article ? resolveHeroImage(article) : "";
-  // Si el hero proviene del body (imageUrls vacío), ocultar la primera imagen del cuerpo
-  // para evitar duplicidad. Si imageUrls tiene valor, el body se muestra íntegro.
-  const heroIsFromBody =
-    (article?.imageUrls?.filter((u) => u?.trim()).length ?? 0) === 0 && !!heroImage;
-  const bodyHtml = heroIsFromBody
-    ? removeFirstImageFromHtml(article?.body ?? "")
-    : (article?.body ?? "");
+  const cover = useMemo(() => article && contentCover(article, true), [article]);
+  const heroImage = cover?.image;
 
   return (
     <>
@@ -175,8 +164,7 @@ export default function BlogArticleView() {
                 {heroImage && (
                   <Image
                     src={heroImage}
-                    alt=""
-                    aria-hidden="true"
+                    alt={cover.imageAlt}
                     fill
                     className={`article-hero-image${loadedHeroImage === heroImage ? " is-loaded" : ""}`}
                     sizes="(max-width: 768px) 100vw, 1152px"
@@ -208,7 +196,7 @@ export default function BlogArticleView() {
                 </div>
               </header>
 
-              <RichTextViewer content={bodyHtml} className="article-content" />
+              <RichTextViewer content={cover?.body ?? ""} className="article-content" />
 
               {article.tags.length > 0 && (
                 <footer className="article-tags" aria-label="Etiquetas del artículo">

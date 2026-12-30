@@ -9,6 +9,7 @@ export type ProjectEntry = {
   title: string;
   description: string;
   image: string;
+  imageAlt?: string;
   thumb?: string;
   url: string;
   /** "Muestra" o "Experiencia", según el tipo de contenido. */
@@ -29,7 +30,7 @@ function ProjectTile({ project, featured }: { project: ProjectEntry; featured: b
         {hasImage && (
           <FadeImage
             src={project.thumb && !featured ? project.thumb : project.image}
-            alt=""
+            alt={project.imageAlt ?? project.title}
             wrapperClassName="project-tile-image"
             onError={() => setImageFailed(true)}
           />

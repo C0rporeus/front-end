@@ -8,6 +8,7 @@ export type ArticleEntry = {
   title: string;
   description: string;
   image: string;
+  imageAlt?: string;
   thumb?: string;
   /** Enlace generado con blogArticleHref(); se navega con <a>, nunca con <Link>. */
   url: string;
@@ -55,13 +56,13 @@ const LandingArticles = ({ articles, isLoading = false }: LandingArticlesProps) 
       {latest && (
         <div className="article-log">
           <article className="article-lead">
-            <a href={latest.url} className="article-lead-media" tabIndex={-1} aria-hidden="true">
+            <a href={latest.url} className="article-lead-media" aria-label={latest.imageAlt || latest.title}>
               {latest.image ? (
                 <FadeImage
                   src={latest.thumb || latest.image}
                   srcSet={latest.thumb ? `${latest.thumb} 640w, ${latest.image} 1200w` : undefined}
                   sizes={latest.thumb ? "(min-width: 1024px) 560px, 92vw" : undefined}
-                  alt=""
+                  alt={latest.imageAlt ?? latest.title}
                   wrapperClassName="article-lead-image"
                   priority
                 />

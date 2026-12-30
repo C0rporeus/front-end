@@ -5,14 +5,16 @@ import "@testing-library/jest-dom";
 const mockSetImage = jest.fn();
 const mockChain = {
   focus: () => mockChain,
-  setImage: (opts: { src: string }) => {
-    mockSetImage(opts.src);
+  updateAttributes: jest.fn().mockReturnThis(),
+  setImage: (opts: { src: string; alt?: string }) => {
+    mockSetImage(opts);
     return mockChain;
   },
   run: jest.fn(),
 };
 const mockEditor = {
-  isActive: jest.fn(() => false),
+  isActive: jest.fn((_name: string) => false),
+  getAttributes: () => ({ src: "https://cdn.test/file.png", alt: "Anterior" }),
   chain: () => mockChain,
   commands: { setContent: jest.fn() },
   getHTML: jest.fn(() => ""),
@@ -35,6 +37,7 @@ import RichTextEditor from "./RichTextEditor";
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockEditor.isActive.mockReturnValue(false);
 });
 
 describe("RichTextEditor — barra de herramientas", () => {
@@ -63,9 +66,10 @@ describe("RichTextEditor — inserción de imagen por URL", () => {
     fireEvent.change(screen.getByTestId("image-url-input"), {
       target: { value: "https://ejemplo.com/img.png" },
     });
+    fireEvent.change(screen.getByLabelText("Texto alternativo"), { target: { value: "Mi diagrama" } });
     fireEvent.click(screen.getByRole("button", { name: /insertar/i }));
 
-    expect(mockSetImage).toHaveBeenCalledWith("https://ejemplo.com/img.png");
+    expect(mockSetImage).toHaveBeenCalledWith({ src: "https://ejemplo.com/img.png", alt: "Mi diagrama" });
   });
 
   it("inserta imagen al presionar Enter en el input de URL", () => {
@@ -77,7 +81,19 @@ describe("RichTextEditor — inserción de imagen por URL", () => {
     });
     fireEvent.keyDown(screen.getByTestId("image-url-input"), { key: "Enter" });
 
-    expect(mockSetImage).toHaveBeenCalledWith("https://ejemplo.com/foto.jpg");
+    expect(mockSetImage).toHaveBeenCalledWith({ src: "https://ejemplo.com/foto.jpg", alt: "foto" });
+  });
+
+  it("actualiza el texto de la imagen seleccionada sin volver a subirla", () => {
+    mockEditor.isActive.mockImplementation((name) => name === "image");
+    render(<RichTextEditor value="" onChange={jest.fn()} />);
+    fireEvent.mouseDown(screen.getByTestId("toolbar-image-button"));
+    const field = screen.getByLabelText("Texto alternativo");
+    expect(field).toHaveValue("Anterior");
+    fireEvent.change(field, { target: { value: "Nuevo" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar texto" }));
+    expect(mockChain.updateAttributes).toHaveBeenCalledWith("image", { alt: "Nuevo" });
+    expect(mockSetImage).not.toHaveBeenCalled();
   });
 
   it("no inserta nada si la URL está vacía", () => {
@@ -132,7 +148,7 @@ describe("RichTextEditor — subida de archivo", () => {
     fireEvent.mouseDown(screen.getByTestId("toolbar-image-button"));
     fireEvent.click(screen.getByRole("button", { name: /subir archivo/i }));
 
-    const file = new File(["img"], "foto.jpg", { type: "image/jpeg" });
+    const file = new File(["img"], "foto_imagen_gitops.jpg", { type: "image/jpeg" });
     await act(async () => {
       fireEvent.change(screen.getByTestId("image-file-input"), {
         target: { files: [file] },
@@ -140,7 +156,7 @@ describe("RichTextEditor — subida de archivo", () => {
     });
 
     await waitFor(() => expect(onUploadImage).toHaveBeenCalledWith(file));
-    expect(mockSetImage).toHaveBeenCalledWith(fakeUrl);
+    expect(mockSetImage).toHaveBeenCalledWith({ src: fakeUrl, alt: "foto imagen gitops" });
   });
 
   it("muestra el mensaje de error si onUploadImage falla", async () => {
@@ -152,7 +168,7 @@ describe("RichTextEditor — subida de archivo", () => {
     fireEvent.mouseDown(screen.getByTestId("toolbar-image-button"));
     fireEvent.click(screen.getByRole("button", { name: /subir archivo/i }));
 
-    const file = new File(["img"], "foto.jpg", { type: "image/jpeg" });
+    const file = new File(["img"], "foto_imagen_gitops.jpg", { type: "image/jpeg" });
     await act(async () => {
       fireEvent.change(screen.getByTestId("image-file-input"), {
         target: { files: [file] },

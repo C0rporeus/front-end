@@ -14,14 +14,18 @@ import { listPublicExperienceCards } from "@/api/experiences";
 import { listPublicSkills } from "@/api/skills";
 import { Experience } from "@/interfaces/Experience";
 import { Skill } from "@/interfaces/Skill";
-import { extractFirstImageFromHtml, stripHtml } from "@/utils/html-content";
+import { contentCover } from "@/utils/content-images";
+import { stripHtml } from "@/utils/html-content";
 import { CONTENT_KIND_LABELS, filterByKind, resolveContentKind } from "@/utils/content-kind";
 import { blogArticleHref } from "@/utils/blog-route";
 
 const describe = (item: Experience) =>
   item.summary?.trim() || stripHtml(item.body ?? "").trim() || "Contenido en actualización.";
 
-const coverOf = (item: Experience) => item.imageUrls?.[0] || extractFirstImageFromHtml(item.body ?? "") || "";
+function coverEntry(item: Experience) {
+  const { image, imageAlt } = contentCover(item);
+  return { image, imageAlt };
+}
 
 // Quién es el autor y qué es el sitio, para buscadores. Solo datos ya publicados en la página.
 const HOME_JSON_LD = [
@@ -81,7 +85,7 @@ const Home = () => {
           id: item.id,
           title: item.title,
           description: describe(item),
-          image: coverOf(item),
+          ...coverEntry(item),
           thumb: item.thumbUrl || undefined,
           url: blogArticleHref(item.id),
           createdAt: item.createdAt,
@@ -102,7 +106,7 @@ const Home = () => {
           id: item.id,
           title: item.title,
           description: describe(item),
-          image: coverOf(item),
+          ...coverEntry(item),
           thumb: item.thumbUrl || undefined,
           url: `/portfolio#exp-${item.id}`,
           kind: CONTENT_KIND_LABELS[resolveContentKind(item)],

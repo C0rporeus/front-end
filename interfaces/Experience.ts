@@ -4,6 +4,7 @@ export type Experience = {
   summary: string;
   body: string;
   imageUrls: string[];
+  imageAlts?: string[];
   /** Miniatura de 640 px de la portada (solo en el listado `cards`). */
   thumbUrl?: string;
   tags: string[];
@@ -17,6 +18,7 @@ export type ExperiencePayload = {
   summary: string;
   body: string;
   imageUrls: string[];
+  imageAlts?: string[];
   tags: string[];
   visibility: "public" | "private";
 };

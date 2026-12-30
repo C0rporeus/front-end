@@ -38,7 +38,7 @@ const Login = () => {
         <title>Ingreso | Portfolio Dev</title>
       </Head>
       <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
-        <section className="w-full max-w-xl rounded-3xl border border-slate-700/85 bg-surface-800/72 p-6 shadow-card backdrop-blur-sm md:p-8">
+        <section className="w-full max-w-xl rounded-3xl border border-slate-700/85 bg-surface-800/72 p-6 shadow-card backdrop-blur-xs md:p-8">
           <h1 className="text-center text-4xl font-extrabold tracking-tight text-text-primary md:text-5xl">
             Iniciar sesión
           </h1>

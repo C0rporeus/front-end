@@ -25,6 +25,7 @@ export const INPUT_LIMITS = {
   tag: 50,
   maxTags: 20,
   maxImageUrls: 10,
+  imageAlt: 500,
   email: 254,
   password: 128,
   contactName: 100,
