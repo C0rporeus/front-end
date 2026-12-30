@@ -1,5 +1,6 @@
-module.exports = {
-  preset: "ts-jest",
+const createJestConfig = require("next/jest")({ dir: "./" });
+
+module.exports = createJestConfig({
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   collectCoverage: true,
@@ -8,7 +9,7 @@ module.exports = {
     "utils/**/*.{ts,tsx}",
     "components/common/ContactForm.tsx",
     "components/tools/**/*.{ts,tsx}",
-     "!components/tools/ToolsLayout.tsx",
+    "!components/tools/ToolsLayout.tsx",
     "!components/tools/ToolsOverviewGrid.tsx",
     "!components/tools/ToolsSidebar.tsx",
     "!components/tools/tools-config.ts",
@@ -27,11 +28,4 @@ module.exports = {
     "^@/(.*)$": "<rootDir>/$1",
     "\\.(css)$": "<rootDir>/__mocks__/styleMock.js",
   },
-  transform: {
-    "^.+\\.(ts|tsx)$": [
-      "ts-jest",
-      { tsconfig: "<rootDir>/tsconfig.jest.json" },
-    ],
-  },
-  // otras configuraciones...
-};
+});
