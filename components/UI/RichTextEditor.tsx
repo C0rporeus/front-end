@@ -1,3 +1,6 @@
+import { imageNameAlt } from "@/utils/content-images";
+import { INPUT_LIMITS } from "@/utils/input-validation";
+import { ToolInput } from "./ToolInput";
 import { useEditor, EditorContent, Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import ImageExtension from "@tiptap/extension-image";
@@ -77,16 +80,19 @@ const ToolbarButton = ({ label, active, onClick }: ToolbarButtonProps) => (
 const ImagePopover = ({
   anchorRef,
   onInsert,
+  selected,
   onClose,
   onUploadImage,
 }: {
   anchorRef: React.RefObject<HTMLButtonElement | null>;
-  onInsert: (url: string) => void;
+  onInsert: (url: string, alt: string) => void;
+  selected?: { src: string; alt?: string };
   onClose: () => void;
   onUploadImage?: (file: File) => Promise<string>;
 }) => {
   const [tab, setTab] = useState<ImageTab>("url");
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(selected?.src ?? "");
+  const [alt, setAlt] = useState(selected?.alt ?? "");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -133,7 +139,7 @@ const ImagePopover = ({
   const handleUrlSubmit = () => {
     const trimmed = url.trim();
     if (trimmed) {
-      onInsert(trimmed);
+      onInsert(trimmed, alt.trim() || imageNameAlt(trimmed));
     }
     onClose();
   };
@@ -146,7 +152,7 @@ const ImagePopover = ({
     setUploading(true);
     try {
       const resultUrl = await onUploadImage(file);
-      onInsert(resultUrl);
+      onInsert(resultUrl, alt.trim() || imageNameAlt(file.name));
       onClose();
     } catch (err: unknown) {
       setUploadError(err instanceof Error ? err.message : "No fue posible subir la imagen");
@@ -163,7 +169,7 @@ const ImagePopover = ({
       className="fixed z-50 w-80 rounded-lg border border-slate-600 bg-surface-800/95 p-3 shadow-xl backdrop-blur-sm"
       style={{ top: position.top, left: position.left }}
     >
-      {hasUpload && (
+      {hasUpload && !selected && (
         <div className="mb-3 flex rounded border border-slate-700 text-xs">
           <button
             type="button"
@@ -190,12 +196,31 @@ const ImagePopover = ({
         </div>
       )}
 
+      <label className="mb-3 block text-xs font-medium text-text-secondary">
+        Texto alternativo
+        <ToolInput
+          className="mt-1 w-full text-sm"
+          maxLength={INPUT_LIMITS.imageAlt}
+          value={alt}
+          disabled={uploading}
+          placeholder={tab === "url" && imageNameAlt(url) || "Se usará el nombre del archivo"}
+          onChange={(event) => setAlt(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              if (tab === "url") handleUrlSubmit();
+            }
+          }}
+        />
+      </label>
+
       {tab === "url" && (
         <>
           <p className="mb-2 text-xs font-medium text-text-secondary">URL de la imagen</p>
           <input
             ref={inputRef}
             type="url"
+            readOnly={Boolean(selected)}
             data-testid="image-url-input"
             className="mb-3 w-full rounded border border-slate-600 bg-surface-900/85 px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-400/70 focus:outline-none"
             placeholder="https://ejemplo.com/imagen.png"
@@ -221,7 +246,7 @@ const ImagePopover = ({
               className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
               onClick={handleUrlSubmit}
             >
-              Insertar
+              {selected ? "Guardar texto" : "Insertar"}
             </button>
           </div>
         </>
@@ -274,8 +299,17 @@ const Toolbar = ({
   const [showImagePopover, setShowImagePopover] = useState(false);
   const imageButtonRef = useRef<HTMLButtonElement>(null);
 
-  const insertImage = (url: string) => {
-    editor.chain().focus().setImage({ src: url }).run();
+  const selected = showImagePopover && editor.isActive("image")
+    ? editor.getAttributes("image") as { src: string; alt?: string }
+    : undefined;
+
+  const insertImage = (url: string, alt: string) => {
+    const chain = editor.chain().focus();
+    if (selected) {
+      chain.updateAttributes("image", { alt: alt || null }).run();
+    } else {
+      chain.setImage({ src: url, alt: alt || undefined }).run();
+    }
   };
 
   return (
@@ -379,11 +413,12 @@ const Toolbar = ({
           setShowImagePopover((prev) => !prev);
         }}
       >
-        Imagen
+        {editor.isActive("image") ? "Editar imagen" : "Imagen"}
       </button>
       {showImagePopover && (
         <ImagePopover
           anchorRef={imageButtonRef}
+          selected={selected}
           onInsert={insertImage}
           onClose={() => setShowImagePopover(false)}
           onUploadImage={onUploadImage}
