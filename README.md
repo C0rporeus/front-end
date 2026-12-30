@@ -4,10 +4,24 @@ Aplicación web con Next.js 16 (Pages Router) + React 19 + TailwindCSS para siti
 
 ## Stack
 
-- **Next.js 16** (Pages Router) + **React 19** + **TypeScript**
-- **TailwindCSS** con tokens custom (dark soft theme)
-- **Jest** + React Testing Library (20 test files)
-- Dependencias clave: `@excalidraw/excalidraw`, `mermaid`, TipTap
+- **Next.js 16.5.3** (Pages Router), **React 19.3.1** y **TypeScript 7.1.2**
+- **Tailwind CSS 4.3.5** con `@tailwindcss/postcss` y tema en `styles/globals.css`
+- **Jest 30.5.2** con `next/jest`, React Testing Library y **ESLint 10.17.0**
+- **Mermaid 13** para diagramas y **Tiptap 3.35.3** para edición de contenido
+
+## Entorno de desarrollo y CI
+
+El proyecto requiere Node.js 26.13.0 o posterior. GitHub Actions lee la versión exacta desde `.nvmrc`. Para usar la misma versión en local, ejecuta estos comandos desde la raíz de este repositorio con nvm instalado.
+
+```bash
+nvm install
+nvm use
+npm ci
+```
+
+El flujo `Frontend CI` valida tipos, lint, cobertura y exportación estática en pull requests y al actualizar `main`. También admite ejecución manual. La publicación en Firebase se gestiona por separado.
+
+El alias `@typescript/native` instala el compilador TypeScript 7 como `tsc`. ESLint usa la API de TypeScript 6 bajo el alias `typescript`, según la [guía de Next.js](https://nextjs.org/docs/app/api-reference/config/eslint). Jest transforma los archivos con SWC y el chequeo de tipos se ejecuta con `npm run typecheck` y en el build.
 
 ## Variables de entorno
 
@@ -21,17 +35,20 @@ NEXT_PUBLIC_API_URL=http://localhost:3100
 npm run dev       # Dev server (puerto 3000)
 npm run build     # Build de producción
 npm run lint      # ESLint
+npm run typecheck # TypeScript 7
 npm run test      # Jest tests
 npm run test:coverage  # Jest con coverage gates
 ```
 
 ### Build y rutas del blog
 
-El sitio usa `output: "export"` (export estático). Las páginas `/blog/[id]` se pregeneran en tiempo de build: `getStaticPaths` llama a `GET /api/experiences` (usando `NEXT_PUBLIC_API_URL`) y genera un HTML por cada artículo con tag de blog. **Para que un artículo nuevo sea accesible por URL hay que volver a hacer build y desplegar.** Durante el build la API debe ser accesible (por ejemplo con `NEXT_PUBLIC_API_URL` apuntando a tu API en producción o a un backend local).
+El build exporta la plantilla `/blog/articulo/` y genera el sitemap desde la API pública. Firebase Hosting dirige `/blog/<id>/` a Cloud Run, que inserta los metadatos y el contenido actualizado en la plantilla. Las publicaciones nuevas se sirven sin recompilar el frontend. El siguiente build incorpora sus URL al sitemap.
 
 ### Imágenes (admin / editor)
 
 La subida de imágenes se hace **desde el frontend al backend** (POST con el archivo); el backend es el único que accede al bucket de GCP/Firebase Storage y devuelve la URL. No se exponen credenciales de GCP en el frontend. Configuración del bucket y reglas en el backend; ver [.cursor/plans/carga-imagenes-firebase-storage.plan.md](../.cursor/plans/carga-imagenes-firebase-storage.plan.md).
+
+En el editor, escribe **Texto alternativo** antes de insertar la imagen o deja que se genere a partir del nombre de archivo. Por ejemplo, `foto_imagen_gitops.png` produce `foto imagen gitops`. Para mejorar una descripción ya publicada, selecciona la imagen en el cuerpo y abre **Imagen**. En la galería puedes editar el texto debajo de cada miniatura. Conviene describir lo que aporta cada captura, especialmente si hay varias bajo el mismo encabezado.
 
 ## Secciones disponibles
 
