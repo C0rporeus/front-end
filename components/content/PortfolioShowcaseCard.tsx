@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { galleryAlt } from "@/utils/content-images";
 import RichTextViewer from "@/components/UI/RichTextViewer";
 import type { Experience } from "@/interfaces/Experience";
 import { visibleTags } from "@/utils/content-kind";
@@ -21,7 +22,7 @@ const PortfolioShowcaseCard = ({ item }: { item: Experience }) => {
             {/* eslint-disable-next-line @next/next/no-img-element -- URLs firmadas externas */}
             <img
               src={item.imageUrls[activeImage]}
-              alt={`Material fotográfico de ${item.title}`}
+              alt={galleryAlt(item, activeImage)}
               className="h-64 w-full object-cover md:h-80"
             />
           </div>

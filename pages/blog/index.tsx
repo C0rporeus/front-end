@@ -6,7 +6,8 @@ import LandingHeader from "@/components/layout/landing/LandingHeader";
 import { listPublicExperiences } from "@/api/experiences";
 import { Experience } from "@/interfaces/Experience";
 import ErrorAlert from "@/components/UI/ErrorAlert";
-import { extractFirstImageFromHtml, stripHtml } from "@/utils/html-content";
+import { contentCover } from "@/utils/content-images";
+import { stripHtml } from "@/utils/html-content";
 import { blogArticleHref } from "@/utils/blog-route";
 
 const BLOG_TAGS = ["blog", "articulo", "article", "post", "entrada"];
@@ -27,11 +28,6 @@ const matchesBlogKeyword = (item: Experience) => {
   const haystack = normalizeText([item.title, item.summary, item.body, item.tags.join(" ")].join(" "));
   return BLOG_KEYWORDS.some((keyword) => haystack.includes(keyword));
 };
-
-const resolvePreviewImage = (item: Experience): string =>
-  item.imageUrls.find((url) => typeof url === "string" && url.trim().length > 0) ??
-  extractFirstImageFromHtml(item.body ?? "") ??
-  "";
 
 function BlogPreviewImage({ src, alt }: { src: string; alt: string }) {
   const [loadedSrc, setLoadedSrc] = useState("");
@@ -81,7 +77,9 @@ export default function BlogPage() {
   const posts = useMemo(() => {
     const taggedItems = items.filter(hasBlogTag);
     const source = taggedItems.length > 0 ? taggedItems : items.filter(matchesBlogKeyword);
-    return [...source].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return [...source]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((post) => ({ ...post, ...contentCover(post) }));
   }, [items]);
 
   useEffect(() => {
@@ -177,11 +175,11 @@ export default function BlogPage() {
                 className="blog-post-card public-card overflow-hidden p-0"
               >
                 <div className="grid min-w-0 gap-0 md:grid-cols-[260px_minmax(0,1fr)]">
-                  {resolvePreviewImage(post) ? (
+                  {post.image ? (
                     <div className="blog-preview-frame relative aspect-video border-b border-slate-700/70 md:aspect-auto md:border-b-0 md:border-r">
                       <BlogPreviewImage
-                        src={resolvePreviewImage(post)}
-                        alt={`Vista previa de ${post.title}`}
+                        src={post.image}
+                        alt={post.imageAlt}
                       />
                     </div>
                   ) : (

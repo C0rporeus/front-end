@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import FadeImage from "@/components/UI/FadeImage";
 import { visibleTags } from "@/utils/content-kind";
-import { extractFirstImageFromHtml, stripHtml } from "@/utils/html-content";
+import { contentCover } from "@/utils/content-images";
+import { stripHtml } from "@/utils/html-content";
 
 export type CapabilityItem = {
   id: string;
@@ -10,6 +11,7 @@ export type CapabilityItem = {
   summary: string;
   body: string;
   imageUrls: string[];
+  imageAlts?: string[];
   /** Miniatura de la primera imagen: la marca mide 48 px y no necesita el original. */
   thumbUrl?: string;
   tags: string[];
@@ -31,7 +33,7 @@ export const initials = (title: string) =>
     .map((word) => word[0].toUpperCase())
     .join("");
 
-function CapabilityMark({ title, image, thumb }: { title: string; image: string; thumb?: string }) {
+function CapabilityMark({ title, image, imageAlt, thumb }: { title: string; image: string; imageAlt: string; thumb?: string }) {
   // Orden de intento: miniatura, original e iniciales (las imágenes antiguas no tienen miniatura).
   const sources = [thumb, image].filter((source): source is string => Boolean(source));
   const [attempt, setAttempt] = useState(0);
@@ -46,7 +48,7 @@ function CapabilityMark({ title, image, thumb }: { title: string; image: string;
   return (
     <FadeImage
       src={src}
-      alt=""
+      alt={imageAlt}
       wrapperClassName="capability-mark capability-mark-image"
       onError={() => setAttempt((current) => current + 1)}
     />
@@ -56,11 +58,11 @@ function CapabilityMark({ title, image, thumb }: { title: string; image: string;
 /** Contenido de una capacidad: marca (imagen o iniciales), título, descripción y tags. Sin enlace. */
 export function CapabilityTileContent({ item }: { item: CapabilityItem }) {
   const description = item.summary?.trim() || stripHtml(item.body ?? "").trim();
-  const image = item.imageUrls?.[0] || extractFirstImageFromHtml(item.body ?? "") || "";
+  const { image, imageAlt } = contentCover(item);
   const tags = visibleTags(item).slice(0, 5);
   return (
     <div className="capability-link">
-      <CapabilityMark title={item.title} image={image} thumb={item.thumbUrl} />
+      <CapabilityMark title={item.title} image={image} imageAlt={imageAlt} thumb={item.thumbUrl} />
       <div className="capability-copy">
         <h3 className="capability-title">{item.title}</h3>
         {description && <p className="capability-description">{description}</p>}

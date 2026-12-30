@@ -1,4 +1,5 @@
-import { readEmbeddedArticle, selectRelated } from "./BlogArticleView";
+import { render, screen } from "@testing-library/react";
+import BlogArticleView, { readEmbeddedArticle, selectRelated } from "./BlogArticleView";
 import { Experience } from "@/interfaces/Experience";
 
 const article = (id: string, tags: string[], createdAt = "2026-11-02T00:00:00Z"): Experience => ({
@@ -55,4 +56,23 @@ describe("selectRelated", () => {
     const current = article("a", ["x"]);
     expect(selectRelated(current, [current, article("b", ["y"])]).map((i) => i.id)).toEqual(["b"]);
   });
+});
+
+jest.mock("@/api/experiences", () => ({ listPublicExperiencesFresh: async () => [] }));
+jest.mock("@/components/layout/landing/LandingHeader", () => () => null);
+
+it("mantiene una única portada accesible al reemplazar el HTML estático", async () => {
+  window.history.replaceState({}, "", "/blog/abc/");
+  embed(JSON.stringify({
+    ...article("abc", ["blog"]),
+    body: '<p><img src="/flujo.png" alt="Ruta GitOps"></p><img src="/otra.png" alt="Control de cambios">',
+  }));
+  document.body.insertAdjacentHTML("beforeend", '<main id="__BLOG_STATIC__"><img alt="Ruta GitOps"></main>');
+  const { container } = render(<BlogArticleView />);
+  const hero = await screen.findByRole("img", { name: "Ruta GitOps" });
+  expect(hero).toHaveClass("article-hero-image");
+  expect(screen.getByRole("img", { name: "Control de cambios" })).toBeInTheDocument();
+  expect(container.querySelectorAll("article img")).toHaveLength(2);
+  expect(document.getElementById("__BLOG_STATIC__")).toBeNull();
+  window.history.replaceState({}, "", "/");
 });

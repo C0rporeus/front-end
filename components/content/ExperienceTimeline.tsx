@@ -1,3 +1,4 @@
+import { galleryAlt } from "@/utils/content-images";
 import RichTextViewer from "@/components/UI/RichTextViewer";
 import type { Experience } from "@/interfaces/Experience";
 import { visibleTags } from "@/utils/content-kind";
@@ -34,7 +35,7 @@ const ExperienceTimeline = ({ items }: ExperienceTimelineProps) => (
               {item.imageUrls.slice(0, 4).map((url, index) => (
                 <a key={url} href={url} target="_blank" rel="noopener noreferrer">
                   {/* eslint-disable-next-line @next/next/no-img-element -- URLs firmadas externas */}
-                  <img src={url} alt={`Evidencia ${index + 1} de ${item.title}`} loading="lazy" />
+                  <img src={url} alt={galleryAlt(item, index)} loading="lazy" />
                 </a>
               ))}
             </div>
