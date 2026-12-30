@@ -20,7 +20,7 @@ const ToolsLayout = ({ children }: ToolsLayoutProps) => {
 
         <button
           type="button"
-          className="fixed bottom-4 right-4 z-30 rounded-full border border-slate-500/60 bg-surface-800/90 p-3 text-text-secondary shadow-lg backdrop-blur-sm hover:bg-surface-700/90 hover:text-text-primary md:hidden"
+          className="fixed bottom-4 right-4 z-30 rounded-full border border-slate-500/60 bg-surface-800/90 p-3 text-text-secondary shadow-lg backdrop-blur-xs hover:bg-surface-700/90 hover:text-text-primary md:hidden"
           onClick={() => setSidebarOpen((prev) => !prev)}
           aria-label={sidebarOpen ? "Cerrar menu de herramientas" : "Abrir menu de herramientas"}
         >

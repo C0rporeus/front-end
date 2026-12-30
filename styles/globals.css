@@ -1,16 +1,61 @@
-@import url("landing/LandingHeader.css");
-@import url("landing/LandingCardSlider.css");
-@import url("landing/LandingSkills.css");
-@import url("landing/LandingFooter.css");
-@import url("common/ContactForm.css");
-@import url("board/BoardPieces.css");
-@import url("board/BoardHero.css");
-@import url("board/BoardSections.css");
-@import url("prose-dark.css");
+@import "tailwindcss" source(none);
+@import "./landing/LandingHeader.css";
+@import "./landing/LandingCardSlider.css";
+@import "./landing/LandingSkills.css";
+@import "./landing/LandingFooter.css";
+@import "./common/ContactForm.css";
+@import "./board/BoardPieces.css";
+@import "./board/BoardHero.css";
+@import "./board/BoardSections.css";
+@import "./prose-dark.css";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@source "../pages";
+@source "../components";
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-b612-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme static {
+  --color-surface-950: #08131a;
+  --color-surface-900: #0d1a22;
+  --color-surface-850: #10202a;
+  --color-surface-800: #152833;
+  --color-surface-700: #1d3440;
+  --color-text-primary: #f6f3e8;
+  --color-text-secondary: #b8c6c8;
+  --color-text-muted: #8498a0;
+  --color-brand-400: #33c8c0;
+  --color-brand-500: #22a39d;
+  --color-brand-600: #0f6f73;
+  --color-slate-50: #fbf9ee;
+  --color-slate-100: #f6f3e8;
+  --color-slate-200: #d8dedb;
+  --color-slate-300: #b8c6c8;
+  --color-slate-400: #8498a0;
+  --color-slate-500: #5a7480;
+  --color-slate-600: #3a5a69;
+  --color-slate-700: #284452;
+  --color-slate-800: #182d38;
+  --color-slate-900: #10202a;
+  --color-slate-950: #08131a;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1rem;
+  --shadow-soft: 0 2px 0 rgb(0 0 0 / 45%), 0 10px 24px rgb(0 0 0 / 28%);
+  --shadow-card: 0 3px 0 rgb(0 0 0 / 50%), 0 18px 36px rgb(0 0 0 / 32%);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: var(--color-slate-200, currentColor);
+  }
+}
 
 /* Panel Mímico con los colores del logo: tinta, turquesa, crema y arena. Tokens normativos en DESIGN.md. */
 :root {
@@ -22,9 +67,6 @@
   --color-bg-soft: #203945;
   --color-border: #284452;
   --color-border-strong: #3a5a69;
-  --color-text-primary: #f6f3e8;
-  --color-text-secondary: #b8c6c8;
-  --color-text-muted: #8498a0;
   --color-accent: #33c8c0;
   --color-warm: #ecd9b5;
   --color-accent-strong: #0f6f73;

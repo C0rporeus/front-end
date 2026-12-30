@@ -166,7 +166,7 @@ const ImagePopover = ({
   return createPortal(
     <div
       ref={popoverRef}
-      className="fixed z-50 w-80 rounded-lg border border-slate-600 bg-surface-800/95 p-3 shadow-xl backdrop-blur-sm"
+      className="fixed z-50 w-80 rounded-lg border border-slate-600 bg-surface-800/95 p-3 shadow-xl backdrop-blur-xs"
       style={{ top: position.top, left: position.left }}
     >
       {hasUpload && !selected && (
@@ -222,7 +222,7 @@ const ImagePopover = ({
             type="url"
             readOnly={Boolean(selected)}
             data-testid="image-url-input"
-            className="mb-3 w-full rounded border border-slate-600 bg-surface-900/85 px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-400/70 focus:outline-none"
+            className="mb-3 w-full rounded border border-slate-600 bg-surface-900/85 px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-400/70 focus:outline-hidden"
             placeholder="https://ejemplo.com/imagen.png"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -313,7 +313,7 @@ const Toolbar = ({
   };
 
   return (
-    <div className="sticky top-[72px] z-40 flex flex-wrap gap-1 rounded-t border-b border-slate-600 bg-surface-900/95 px-2 py-1.5 backdrop-blur-sm">
+    <div className="sticky top-[72px] z-40 flex flex-wrap gap-1 rounded-t border-b border-slate-600 bg-surface-900/95 px-2 py-1.5 backdrop-blur-xs">
       <ToolbarButton
         label="B"
         active={editor.isActive("bold")}
@@ -465,7 +465,7 @@ const RichTextEditor = ({
     },
     editorProps: {
       attributes: {
-        class: "prose-dark min-h-[160px] p-3 outline-none text-text-primary",
+        class: "prose-dark min-h-[160px] p-3 outline-hidden text-text-primary",
       },
     },
   });
